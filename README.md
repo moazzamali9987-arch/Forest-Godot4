@@ -56,3 +56,27 @@ Want to see the forest project in action before downloading it?
 
 ### Image 8
 <img src="https://github.com/Lakshman-YT/Forest-Godot4/blob/main/images/8.jpg" width="600">
+
+
+---
+
+# ROYAL SURVIVAL 3D (integrated prototype)
+
+This fork now launches the ROYAL SURVIVAL 3D prototype while preserving the original forest environment project.
+
+## Open the game
+- Use Godot 4.6.x.
+- Open this repository's root folder (the folder containing `project.godot`).
+- Allow Godot to import assets and native add-ons.
+- Run the project. Main scene: `res://royal_survival/scenes/main.tscn`.
+
+## Prototype features
+- Original forest world scene, terrain, vegetation, rocks, water, sky and ambience.
+- Android-oriented touch movement controls and jump.
+- Third-person / first-person camera toggle.
+- Basic health, hunger, thirst and inventory.
+- Harvest interaction, basic wood/stone collection and campfire crafting.
+- Local JSON save/load.
+
+## Important status
+This is an early playable prototype, not a finished commercial game. It has not yet been opened or tested in the Godot editor or exported to APK in this environment. Check the Android export and Terrain3D native extension compatibility on the target device. The original project's third-party asset licences and attribution requirements still apply.
