@@ -21,6 +21,9 @@ var quests
 var weather
 var forest_root: Node3D
 var hud: Label
+var health_bar: ProgressBar
+var hunger_bar: ProgressBar
+var thirst_bar: ProgressBar
 var inventory := {
 	"wood": 0, "stone": 0, "fiber": 0, "berries": 3, "water": 1,
 	"raw_meat": 0, "cooked_meat": 0, "hide": 0, "rope": 0,
@@ -90,9 +93,14 @@ func _build_ui() -> void:
 	panel.position = Vector2(12, 12)
 	panel.custom_minimum_size = Vector2(310, 132)
 	layer.add_child(panel)
+	var status_box := VBoxContainer.new()
+	panel.add_child(status_box)
+	health_bar = _make_status_bar(status_box, "HEALTH", Color(0.82, 0.18, 0.16))
+	hunger_bar = _make_status_bar(status_box, "HUNGER", Color(0.88, 0.62, 0.12))
+	thirst_bar = _make_status_bar(status_box, "THIRST", Color(0.16, 0.48, 0.88))
 	hud = Label.new()
-	hud.add_theme_font_size_override("font_size", 14)
-	panel.add_child(hud)
+	hud.add_theme_font_size_override("font_size", 12)
+	status_box.add_child(hud)
 	var scroll := ScrollContainer.new()
 	scroll.position = Vector2(12, 152)
 	scroll.size = Vector2(178, maxf(145.0, screen.y - 165.0))
@@ -127,6 +135,31 @@ func _build_ui() -> void:
 		b.button_down.connect(func(): Input.action_press(action))
 		b.button_up.connect(func(): Input.action_release(action))
 		layer.add_child(b)
+
+func _make_status_bar(parent: VBoxContainer, caption: String, fill_color: Color) -> ProgressBar:
+	var row := HBoxContainer.new()
+	parent.add_child(row)
+	var title := Label.new()
+	title.text = caption
+	title.custom_minimum_size.x = 58
+	title.add_theme_font_size_override("font_size", 11)
+	row.add_child(title)
+	var bar := ProgressBar.new()
+	bar.min_value = 0.0
+	bar.max_value = 100.0
+	bar.value = 100.0
+	bar.show_percentage = true
+	bar.custom_minimum_size = Vector2(220, 18)
+	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = fill_color
+	fill.corner_radius_top_left = 4
+	fill.corner_radius_top_right = 4
+	fill.corner_radius_bottom_left = 4
+	fill.corner_radius_bottom_right = 4
+	bar.add_theme_stylebox_override("fill", fill)
+	row.add_child(bar)
+	return bar
 
 func _add_action(parent: VBoxContainer, caption: String, action: Callable) -> void:
 	var b := Button.new()
@@ -448,9 +481,15 @@ func _load_game() -> void:
 	quests.load_save_data(data.get("quests", {}))
 
 func _refresh_ui() -> void:
+	if is_instance_valid(health_bar):
+		health_bar.value = health
+	if is_instance_valid(hunger_bar):
+		hunger_bar.value = hunger
+	if is_instance_valid(thirst_bar):
+		thirst_bar.value = thirst
 	if is_instance_valid(hud):
-		hud.text = "ROYAL SURVIVAL 3D | %02d:%02d | %s\nHP %d  FOOD %d  WATER %d\nWOOD %d STONE %d FIBER %d\nBERRIES %d RAW %d COOKED %d HIDE %d\n%s" % [
-			int(day_clock), int(fmod(day_clock * 60.0, 60.0)), weather.get_weather_name(), int(health), int(hunger), int(thirst),
+		hud.text = "ROYAL SURVIVAL 3D | %02d:%02d | %s\nWOOD %d STONE %d FIBER %d\nBERRIES %d RAW %d COOKED %d HIDE %d\n%s" % [
+			int(day_clock), int(fmod(day_clock * 60.0, 60.0)), weather.get_weather_name(),
 			inventory.wood, inventory.stone, inventory.fiber, inventory.berries,
 			inventory.raw_meat, inventory.cooked_meat, inventory.hide, quests.get_summary() + "\n" + message
 		]
