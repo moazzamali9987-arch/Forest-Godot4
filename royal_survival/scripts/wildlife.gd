@@ -186,8 +186,8 @@ func _choose_target() -> void:
 	var offset := Vector3(randf_range(-9.0, 9.0), 0.0, randf_range(-9.0, 9.0))
 	target = home + offset
 
-func take_hit() -> void:
-	health -= 1
+func take_hit(damage: float = 1.0) -> void:
+	health -= int(ceil(damage))
 	if health <= 0:
 		_play_motion("death")
 		var resource := "raw_meat"
