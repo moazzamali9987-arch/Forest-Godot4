@@ -35,6 +35,8 @@ var thirst := 100.0
 var day_clock := 8.0
 var message := "Explore, gather, craft and survive!"
 var wildlife_nodes: Array[Node] = []
+var saved_wildlife_data: Array = []
+var mounted_creature: Node
 var placed_structures: Array[Dictionary] = []
 var autosave_clock := 0.0
 var attack_cooldown := 0.0
@@ -110,6 +112,8 @@ func _build_ui() -> void:
 	scroll.add_child(actions)
 	_add_action(actions, "FPP / TPP", func(): player.toggle_camera())
 	_add_action(actions, "ATTACK", _attack_target)
+	_add_action(actions, "TAME NEARBY", _tame_nearest)
+	_add_action(actions, "RIDE / DISMOUNT", _ride_nearest)
 	_add_action(actions, "GATHER / HUNT", _harvest)
 	_add_action(actions, "EAT", _eat)
 	_add_action(actions, "DRINK WATER", _drink)
@@ -222,8 +226,8 @@ func _rest() -> void:
 	_refresh_ui()
 
 func _spawn_wildlife() -> void:
-	var kinds := ["deer", "deer", "boar", "wolf", "bear", "fox", "rabbit", "rabbit"]
-	var offsets := [Vector3(9, 0, -7), Vector3(-12, 0, 10), Vector3(15, 0, 14), Vector3(-17, 0, -12), Vector3(22, 0, 8), Vector3(-24, 0, 16), Vector3(6, 0, 22), Vector3(-8, 0, -23)]
+	var kinds := ["deer", "deer", "boar", "wolf", "bear", "fox", "rabbit", "rabbit", "raptor", "triceratops", "stegosaurus", "rex"]
+	var offsets := [Vector3(9, 0, -7), Vector3(-12, 0, 10), Vector3(15, 0, 14), Vector3(-17, 0, -12), Vector3(22, 0, 8), Vector3(-24, 0, 16), Vector3(6, 0, 22), Vector3(-8, 0, -23), Vector3(28, 0, -18), Vector3(-30, 0, -20), Vector3(34, 0, 25), Vector3(-36, 0, 30)]
 	for i in range(kinds.size()):
 		var animal = WILDLIFE.new()
 		animal.animal_kind = kinds[i]
@@ -232,6 +236,60 @@ func _spawn_wildlife() -> void:
 		add_child(animal)
 		animal.global_position = player.global_position + offsets[i]
 		wildlife_nodes.append(animal)
+	for i in range(mini(saved_wildlife_data.size(), wildlife_nodes.size())):
+		var saved: Dictionary = saved_wildlife_data[i]
+		var animal: Node = wildlife_nodes[i]
+		if str(saved.get("kind", "")) == str(animal.animal_kind):
+			var p: Array = saved.get("position", [])
+			if p.size() == 3:
+				animal.global_position = Vector3(float(p[0]), float(p[1]), float(p[2]))
+			animal.is_tamed = bool(saved.get("tamed", false))
+
+func _tame_nearest() -> void:
+	var nearest: Node
+	var nearest_distance := 4.5
+	for animal in wildlife_nodes:
+		if not is_instance_valid(animal) or animal.is_tamed:
+			continue
+		var distance: float = player.global_position.distance_to(animal.global_position)
+		if distance < nearest_distance:
+			nearest_distance = distance
+			nearest = animal
+	if nearest == null:
+		message = "Move close to an animal or dinosaur before taming."
+		_refresh_ui()
+		return
+	var food := "raw_meat" if nearest.animal_kind in ["wolf", "bear", "fox", "raptor", "rex"] else "berries"
+	if int(inventory.get(food, 0)) <= 0:
+		message = "You need %s to tame this creature." % food.replace("_", " ")
+		_refresh_ui()
+		return
+	inventory[food] -= 1
+	message = nearest.try_tame(food)
+	_refresh_ui()
+
+func _ride_nearest() -> void:
+	if is_instance_valid(mounted_creature) and mounted_creature.is_mounted:
+		mounted_creature.dismount()
+		mounted_creature = null
+		message = "You dismounted."
+		_refresh_ui()
+		return
+	var nearest: Node
+	var nearest_distance := 5.0
+	for animal in wildlife_nodes:
+		if not is_instance_valid(animal) or not animal.is_tamed or not animal.rideable:
+			continue
+		var distance: float = player.global_position.distance_to(animal.global_position)
+		if distance < nearest_distance:
+			nearest_distance = distance
+			nearest = animal
+	if nearest != null and nearest.mount_to(player):
+		mounted_creature = nearest
+		message = "Mounted %s. Use movement controls to ride; tap again to dismount." % nearest.animal_kind
+	else:
+		message = "Tame a rideable dinosaur first, then stand close to it."
+	_refresh_ui()
 
 func _on_quest_reward(rewards: Dictionary) -> void:
 	for item in rewards:
@@ -447,7 +505,8 @@ func _save_game(show_message: bool = true) -> void:
 		"version": 2, "inventory": inventory, "health": health,
 		"hunger": hunger, "thirst": thirst, "day_clock": day_clock,
 		"position": [player.global_position.x, player.global_position.y, player.global_position.z],
-		"structures": placed_structures, "quests": quests.get_save_data()
+		"structures": placed_structures, "quests": quests.get_save_data(),
+		"wildlife": _get_wildlife_save_data()
 	}
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file:
@@ -478,7 +537,21 @@ func _load_game() -> void:
 	if p.size() == 3:
 		player.global_position = Vector3(float(p[0]), float(p[1]), float(p[2]))
 	placed_structures = data.get("structures", [])
+	saved_wildlife_data = data.get("wildlife", [])
 	quests.load_save_data(data.get("quests", {}))
+
+func _get_wildlife_save_data() -> Array:
+	var result: Array = []
+	for animal in wildlife_nodes:
+		if not is_instance_valid(animal):
+			continue
+		var p := animal.global_position
+		result.append({
+			"kind": animal.animal_kind,
+			"tamed": animal.is_tamed,
+			"position": [p.x, p.y, p.z]
+		})
+	return result
 
 func _refresh_ui() -> void:
 	if is_instance_valid(health_bar):
