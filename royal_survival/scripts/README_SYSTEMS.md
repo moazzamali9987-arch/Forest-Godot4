@@ -1,0 +1,33 @@
+# ROYAL SURVIVAL 3D — systems status
+
+## Implemented prototype systems
+- Forest world bootstrapping and Android/mobile renderer configuration.
+- First-person / third-person camera toggle and touch movement controls.
+- Survival stats: health, hunger, thirst, depletion and respawn.
+- Inventory resources and recipe-based crafting.
+- Wildlife: deer and boar flee; wolves pursue and attack; hunting yields meat and hide.
+- Harvestable resource component for trees, rocks, fiber plants and berry bushes.
+- Buildables: campfire and wooden shelter; placed buildables are stored in the local save.
+- Local JSON save for player position, survival stats, inventory and placed structures.
+- Day clock and basic light rotation when a directional sun is present.
+
+## Prototype limitations (must be addressed before release)
+- Animal visuals are primitive meshes; replace with licensed rigged models and animation clips.
+- Animal navigation is lightweight steering, not full NavigationServer pathfinding.
+- Water collection currently requires a collider with "water" in its name; add dedicated water-source nodes.
+- World vegetation may not have harvest colliders/groups configured yet. Attach harvestable.gd to suitable StaticBody3D resource scenes.
+- Crafted shelter/campfire visuals are placeholders; campfire light is not a complete fire simulation.
+- Save data is local to one device. No cloud sync, multiplayer or server authority yet.
+- Godot import/runtime, Android export, device performance and plugin compatibility still require testing.
+- Verify every third-party asset's license and attribution before distribution or commercial use.
+
+## Planned A-to-Z release work
+1. Replace primitive wildlife with licensed animated animals and species-specific behaviors.
+2. Configure resource nodes throughout the world and add proper tool durability.
+3. Add full crafting/inventory panels, item icons, stack limits and equipment slots.
+4. Add water sources, cooking timers, temperature, weather and shelter protection.
+5. Add quests, map/compass, audio feedback, settings and accessibility.
+6. Add save migration, backup slots, world-state persistence and crash-safe writes.
+7. Profile low-end Android devices; optimize Terrain3D, vegetation LOD, shadows and draw calls.
+8. Add optional online accounts, authoritative multiplayer and cloud saves only after offline stability.
+9. Run automated headless validation, editor import, Android export and real-device QA.
