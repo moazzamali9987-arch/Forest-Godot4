@@ -28,6 +28,7 @@ func _ready() -> void:
 	player = PLAYER.instantiate()
 	add_child(player)
 	player.global_position = Vector3(116.5, 15.0, 97.25)
+	player.health_lost.connect(_on_player_damaged)
 	_build_ui()
 	_spawn_wildlife()
 	_load_game()
@@ -84,14 +85,19 @@ func _spawn_wildlife() -> void:
 	var kinds := ["deer", "deer", "boar", "wolf"]
 	var offsets := [Vector3(9, 0, -7), Vector3(-12, 0, 10), Vector3(15, 0, 14), Vector3(-17, 0, -12)]
 	for i in range(kinds.size()):
-		var animal := CharacterBody3D.new()
-		animal.set_script(WILDLIFE)
+		var animal = WILDLIFE.new()
 		animal.animal_kind = kinds[i]
 		animal.player = player
-		animal.global_position = player.global_position + offsets[i]
 		animal.dropped.connect(_on_wildlife_dropped)
 		add_child(animal)
+		animal.global_position = player.global_position + offsets[i]
 		wildlife_nodes.append(animal)
+
+
+func _on_player_damaged(amount: float) -> void:
+	health = maxf(0.0, health - amount)
+	message = "A predator attacked you!"
+	_refresh_ui()
 
 func _on_wildlife_dropped(resource: String, amount: int) -> void:
 	inventory[resource] = int(inventory.get(resource, 0)) + amount
