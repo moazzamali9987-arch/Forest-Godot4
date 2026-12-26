@@ -92,6 +92,7 @@ This remains an early prototype, not a finished commercial game. Wildlife uses p
 - Resource harvesting component: attach `royal_survival/scripts/harvestable.gd` to suitable StaticBody3D resource scenes.
 - Crafting: campfire, stone axe, stone pickaxe, rope, bandage, wooden shelter and cooked meat.
 - World building: campfires and shelters are placed in the world and their positions are saved.
+- Starter quests with objectives and inventory rewards; quest progress is saved.
 - Shelter rest action, basic day clock and directional-light rotation when a sun light is found.
 - Local JSON save/load plus periodic autosave for player stats, inventory, position and built structures.
 
