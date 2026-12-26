@@ -4,6 +4,7 @@ const FOREST := preload("res://world.tscn")
 const PLAYER := preload("res://royal_survival/scenes/player.tscn")
 const WILDLIFE := preload("res://royal_survival/scripts/wildlife.gd")
 const QUEST_MANAGER := preload("res://royal_survival/scripts/quest_manager.gd")
+const WEATHER_MANAGER := preload("res://royal_survival/scripts/weather_manager.gd")
 const SAVE_PATH := "user://royal_survival_save.json"
 const RECIPES := {
 	"campfire": {"cost": {"wood": 5, "stone": 3}},
@@ -17,6 +18,7 @@ const RECIPES := {
 
 var player: CharacterBody3D
 var quests
+var weather
 var forest_root: Node3D
 var hud: Label
 var inventory := {
@@ -51,6 +53,9 @@ func _ready() -> void:
 	quests = QUEST_MANAGER.new()
 	add_child(quests)
 	quests.reward_callback = Callable(self, "_on_quest_reward")
+	weather = WEATHER_MANAGER.new()
+	add_child(weather)
+	weather.configure(forest_root, player)
 	sun = _find_sun(forest_root)
 	_build_ui()
 	_load_game()
@@ -408,7 +413,7 @@ func _load_game() -> void:
 func _refresh_ui() -> void:
 	if is_instance_valid(hud):
 		hud.text = "ROYAL SURVIVAL 3D | %02d:%02d\nHP %d  FOOD %d  WATER %d\nWOOD %d STONE %d FIBER %d\nBERRIES %d RAW %d COOKED %d HIDE %d\n%s" % [
-			int(day_clock), int(fmod(day_clock * 60.0, 60.0)), int(health), int(hunger), int(thirst),
+			int(day_clock), int(fmod(day_clock * 60.0, 60.0)), weather.get_weather_name(), int(health), int(hunger), int(thirst),
 			inventory.wood, inventory.stone, inventory.fiber, inventory.berries,
 			inventory.raw_meat, inventory.cooked_meat, inventory.hide, quests.get_summary() + "\n" + message
 		]
