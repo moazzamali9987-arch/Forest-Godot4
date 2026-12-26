@@ -95,9 +95,12 @@ func _build_ui() -> void:
 	_add_action(actions, "CAMPFIRE", func(): _craft("campfire"))
 	_add_action(actions, "STONE AXE", func(): _craft("stone_axe"))
 	_add_action(actions, "PICKAXE", func(): _craft("stone_pickaxe"))
-	_add_action(actions, "ROPE / BANDAGE", _craft_supplies)
+	_add_action(actions, "CRAFT ROPE", func(): _craft("rope"))
+	_add_action(actions, "MAKE BANDAGE", func(): _craft("bandage"))
+	_add_action(actions, "USE BANDAGE", _use_bandage)
 	_add_action(actions, "SHELTER", func(): _craft("shelter"))
 	_add_action(actions, "COOK MEAT", func(): _craft("cooked_meat"))
+	_add_action(actions, "REST AT SHELTER", _rest)
 	_add_action(actions, "SAVE", func(): _save_game(true))
 	var right_x := maxf(200.0, screen.x - 190.0)
 	var base_y := maxf(120.0, screen.y - 145.0)
@@ -119,14 +122,31 @@ func _add_action(parent: VBoxContainer, caption: String, action: Callable) -> vo
 	b.pressed.connect(action)
 	parent.add_child(b)
 
-func _craft_supplies() -> void:
-	if inventory.fiber >= 4:
-		_craft("rope")
-	elif inventory.fiber >= 3 and inventory.hide >= 1:
-		_craft("bandage")
+func _use_bandage() -> void:
+	if inventory.bandage > 0:
+		inventory.bandage -= 1
+		health = minf(100.0, health + 35.0)
+		message = "Bandage used. Health restored."
 	else:
-		message = "Rope: 4 fiber | Bandage: 3 fiber + 1 hide."
-		_refresh_ui()
+		message = "You do not have a bandage."
+	_refresh_ui()
+
+func _rest() -> void:
+	var near_shelter := false
+	for child in get_children():
+		if child is Node3D and str(child.name).begins_with("Built_shelter"):
+			if child.global_position.distance_to(player.global_position) < 7.0:
+				near_shelter = true
+				break
+	if near_shelter:
+		day_clock = 7.0
+		health = minf(100.0, health + 20.0)
+		hunger = maxf(0.0, hunger - 5.0)
+		thirst = maxf(0.0, thirst - 5.0)
+		message = "You rested in your shelter. Morning has arrived."
+	else:
+		message = "Build a shelter nearby before resting."
+	_refresh_ui()
 
 func _spawn_wildlife() -> void:
 	var kinds := ["deer", "deer", "boar", "wolf"]
@@ -239,8 +259,7 @@ func _craft(recipe: String) -> void:
 			message = "Rope crafted."
 		"bandage":
 			inventory.bandage += 1
-			health = minf(100.0, health + 25.0)
-			message = "Bandage crafted and used."
+			message = "Bandage crafted. Use it when injured."
 		"shelter":
 			_place_structure("shelter")
 			message = "Wooden shelter built and saved with your world."
