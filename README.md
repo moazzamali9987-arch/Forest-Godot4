@@ -88,7 +88,8 @@ This remains an early prototype, not a finished commercial game. Wildlife uses p
 - Android-oriented responsive touch controls, jump and first-person / third-person camera toggle.
 - Survival loop: health, hunger, thirst, food, water consumption and respawn.
 - Inventory: wood, stone, fiber, berries, water, raw meat, cooked meat, hide, rope, bandages, stone axe and stone pickaxe.
-- Wildlife AI prototype: deer flee, boars defend themselves, wolves pursue and attack; hunted animals drop meat and hide.
+- Wildlife AI: deer flee, boars defend themselves, wolves pursue and attack; hunted animals drop meat and hide.
+- GLB animal loader with animation state selection for idle, walk/run, attack and death clips. Download/import the CC0 models using `royal_survival/assets/animals/README.md`; model files are not bundled yet.
 - Resource harvesting component: attach `royal_survival/scripts/harvestable.gd` to suitable StaticBody3D resource scenes.
 - Crafting: campfire, stone axe, stone pickaxe, rope, bandage, wooden shelter and cooked meat.
 - World building: campfires and shelters are placed in the world and their positions are saved.
