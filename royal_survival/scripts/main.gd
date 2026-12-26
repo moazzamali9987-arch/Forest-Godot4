@@ -200,9 +200,11 @@ func _harvest() -> void:
 	else:
 		var collider = hit.get("collider")
 		if collider and collider.is_in_group("wildlife"):
+			player.play_action("attack")
 			collider.take_hit()
 			message = "You hit the animal. Keep your distance from predators."
 		elif collider and collider.is_in_group("harvestable"):
+			player.play_action("gather")
 			var tool_power := 2 if inventory.stone_axe > 0 or inventory.stone_pickaxe > 0 else 1
 			if not collider.harvested.is_connected(_on_resource_harvested):
 				collider.harvested.connect(_on_resource_harvested)
