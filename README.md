@@ -81,3 +81,21 @@ This fork now launches the ROYAL SURVIVAL 3D prototype while preserving the orig
 
 ## Important status
 This remains an early prototype, not a finished commercial game. Wildlife uses placeholder capsule models and simple steering AI; crafting stations/tools are prototype representations, and crafted structures are not yet saved. The project has not yet been opened or tested in the Godot editor or exported to APK in this environment. Check the Android export and Terrain3D native extension compatibility on the target device. The original project's third-party asset licences and attribution requirements still apply.
+
+
+## Current ROYAL SURVIVAL 3D systems
+- Original forest world scene, terrain, vegetation, rocks, water, sky and ambience.
+- Android-oriented responsive touch controls, jump and first-person / third-person camera toggle.
+- Survival loop: health, hunger, thirst, food, water consumption and respawn.
+- Inventory: wood, stone, fiber, berries, water, raw meat, cooked meat, hide, rope, bandages, stone axe and stone pickaxe.
+- Wildlife AI prototype: deer flee, boars defend themselves, wolves pursue and attack; hunted animals drop meat and hide.
+- Resource harvesting component: attach `royal_survival/scripts/harvestable.gd` to suitable StaticBody3D resource scenes.
+- Crafting: campfire, stone axe, stone pickaxe, rope, bandage, wooden shelter and cooked meat.
+- World building: campfires and shelters are placed in the world and their positions are saved.
+- Shelter rest action, basic day clock and directional-light rotation when a sun light is found.
+- Local JSON save/load plus periodic autosave for player stats, inventory, position and built structures.
+
+## Important status — early development
+This is a systems prototype, not a finished or verified playable release. Wildlife still uses primitive capsule visuals and steering behavior rather than animated models and navigation meshes. Some forest assets may not have harvest collision/groups configured; water collection requires a water/river collider name or a dedicated source interaction. Shelter and campfire visuals are placeholders. The project has **not** been imported, run, tested, or exported to APK in a Godot environment during these changes. Android plugin/native extension compatibility and performance are unverified. Review the original project's third-party asset licenses and attribution requirements before redistribution or commercial use.
+
+See [the systems and release checklist](royal_survival/scripts/README_SYSTEMS.md) for remaining A-to-Z work.
