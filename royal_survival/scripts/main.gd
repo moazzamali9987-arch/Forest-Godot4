@@ -244,6 +244,7 @@ func _spawn_wildlife() -> void:
 			if p.size() == 3:
 				animal.global_position = Vector3(float(p[0]), float(p[1]), float(p[2]))
 			animal.is_tamed = bool(saved.get("tamed", false))
+			animal.tame_progress = int(saved.get("tame_progress", 0))
 
 func _tame_nearest() -> void:
 	var nearest: Node
@@ -502,7 +503,7 @@ func _respawn() -> void:
 
 func _save_game(show_message: bool = true) -> void:
 	var data := {
-		"version": 2, "inventory": inventory, "health": health,
+		"version": 3, "inventory": inventory, "health": health,
 		"hunger": hunger, "thirst": thirst, "day_clock": day_clock,
 		"position": [player.global_position.x, player.global_position.y, player.global_position.z],
 		"structures": placed_structures, "quests": quests.get_save_data(),
@@ -549,6 +550,7 @@ func _get_wildlife_save_data() -> Array:
 		result.append({
 			"kind": animal.animal_kind,
 			"tamed": animal.is_tamed,
+			"tame_progress": animal.tame_progress,
 			"position": [p.x, p.y, p.z]
 		})
 	return result
