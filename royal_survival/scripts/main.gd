@@ -160,8 +160,8 @@ func _rest() -> void:
 	_refresh_ui()
 
 func _spawn_wildlife() -> void:
-	var kinds := ["deer", "deer", "boar", "wolf"]
-	var offsets := [Vector3(9, 0, -7), Vector3(-12, 0, 10), Vector3(15, 0, 14), Vector3(-17, 0, -12)]
+	var kinds := ["deer", "deer", "boar", "wolf", "bear", "fox", "rabbit", "rabbit"]
+	var offsets := [Vector3(9, 0, -7), Vector3(-12, 0, 10), Vector3(15, 0, 14), Vector3(-17, 0, -12), Vector3(22, 0, 8), Vector3(-24, 0, 16), Vector3(6, 0, 22), Vector3(-8, 0, -23)]
 	for i in range(kinds.size()):
 		var animal = WILDLIFE.new()
 		animal.animal_kind = kinds[i]
