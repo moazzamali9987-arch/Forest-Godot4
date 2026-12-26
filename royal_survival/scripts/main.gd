@@ -136,14 +136,15 @@ func _use_bandage() -> void:
 		message = "You do not have a bandage."
 	_refresh_ui()
 
-func _rest() -> void:
-	var near_shelter := false
+func _has_nearby_structure(kind: String, distance: float) -> bool:
 	for child in get_children():
-		if child is Node3D and str(child.name).begins_with("Built_shelter"):
-			if child.global_position.distance_to(player.global_position) < 7.0:
-				near_shelter = true
-				break
-	if near_shelter:
+		if child is Node3D and str(child.name) == "Built_" + kind:
+			if child.global_position.distance_to(player.global_position) < distance:
+				return true
+	return false
+
+func _rest() -> void:
+	if _has_nearby_structure("shelter", 7.0):
 		day_clock = 7.0
 		health = minf(100.0, health + 20.0)
 		hunger = maxf(0.0, hunger - 5.0)
@@ -251,6 +252,10 @@ func _drink() -> void:
 
 func _craft(recipe: String) -> void:
 	if not RECIPES.has(recipe):
+		return
+	if recipe == "cooked_meat" and not _has_nearby_structure("campfire", 6.0):
+		message = "Build a campfire nearby before cooking meat."
+		_refresh_ui()
 		return
 	var costs: Dictionary = RECIPES[recipe]["cost"]
 	for item in costs:
@@ -407,3 +412,7 @@ func _refresh_ui() -> void:
 			inventory.wood, inventory.stone, inventory.fiber, inventory.berries,
 			inventory.raw_meat, inventory.cooked_meat, inventory.hide, quests.get_summary() + "\n" + message
 		]
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
+		_save_game(false)
