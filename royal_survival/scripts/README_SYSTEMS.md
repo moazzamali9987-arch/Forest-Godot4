@@ -12,7 +12,8 @@
 - Day clock and basic light rotation when a directional sun is present.
 
 ## Prototype limitations (must be addressed before release)
-- Animal visuals are primitive meshes; replace with licensed rigged models and animation clips.
+- Download and import the CC0 GLB files listed in `royal_survival/assets/animals/README.md`; the controller is ready to load them but the binary models are not included in the repository yet.
+- The boar source has idle/head-turn clips only; full locomotion/death clips still need an upgraded boar rig.
 - Animal navigation is lightweight steering, not full NavigationServer pathfinding.
 - Water collection currently requires a collider with "water" in its name; add dedicated water-source nodes.
 - World vegetation may not have harvest colliders/groups configured yet. Attach harvestable.gd to suitable StaticBody3D resource scenes.
