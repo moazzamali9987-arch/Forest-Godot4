@@ -28,7 +28,7 @@ func _ready() -> void:
 	player = PLAYER.instantiate()
 	add_child(player)
 	player.global_position = Vector3(116.5, 15.0, 97.25)
-	player.health_lost.connect(_on_player_damaged)
+	player.connect("health_lost", _on_player_damaged)
 	_build_ui()
 	_spawn_wildlife()
 	_load_game()
