@@ -25,7 +25,7 @@
 1. Replace primitive wildlife with licensed animated animals and species-specific behaviors.
 2. Configure resource nodes throughout the world and add proper tool durability.
 3. Add full crafting/inventory panels, item icons, stack limits and equipment slots.
-4. Add water sources, cooking timers, temperature, weather and shelter protection.
+4. Add dedicated water-source scenes, cooking timers, temperature effects, and shelter/weather protection (weather visuals are currently a prototype).
 5. Add quests, map/compass, audio feedback, settings and accessibility.
 6. Add save migration, backup slots, world-state persistence and crash-safe writes.
 7. Profile low-end Android devices; optimize Terrain3D, vegetation LOD, shadows and draw calls.
