@@ -74,9 +74,10 @@ This fork now launches the ROYAL SURVIVAL 3D prototype while preserving the orig
 - Original forest world scene, terrain, vegetation, rocks, water, sky and ambience.
 - Android-oriented touch movement controls and jump.
 - Third-person / first-person camera toggle.
-- Basic health, hunger, thirst and inventory.
-- Harvest interaction, basic wood/stone collection and campfire crafting.
-- Local JSON save/load.
+- Health, hunger, thirst and expanded inventory (wood, stone, fiber, berries, raw/cooked meat).
+- Wildlife prototype: deer and boar flee from the player; wolves approach and attack; animals can be hunted for meat.
+- Crafting recipes: campfire, stone axe, wooden shelter and cooked meat.
+- Local JSON save/load for player position, survival stats and inventory.
 
 ## Important status
-This is an early playable prototype, not a finished commercial game. It has not yet been opened or tested in the Godot editor or exported to APK in this environment. Check the Android export and Terrain3D native extension compatibility on the target device. The original project's third-party asset licences and attribution requirements still apply.
+This remains an early prototype, not a finished commercial game. Wildlife uses placeholder capsule models and simple steering AI; crafting stations/tools are prototype representations, and crafted structures are not yet saved. The project has not yet been opened or tested in the Godot editor or exported to APK in this environment. Check the Android export and Terrain3D native extension compatibility on the target device. The original project's third-party asset licences and attribution requirements still apply.
