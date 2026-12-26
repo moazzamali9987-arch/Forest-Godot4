@@ -34,6 +34,7 @@ var message := "Explore, gather, craft and survive!"
 var wildlife_nodes: Array[Node] = []
 var placed_structures: Array[Dictionary] = []
 var autosave_clock := 0.0
+var attack_cooldown := 0.0
 var sun: DirectionalLight3D
 
 func _ready() -> void:
@@ -69,6 +70,7 @@ func _process(delta: float) -> void:
 	thirst = maxf(0.0, thirst - delta * 0.055)
 	if hunger <= 0.0 or thirst <= 0.0:
 		health = maxf(0.0, health - delta * 0.65)
+	attack_cooldown = maxf(0.0, attack_cooldown - delta)
 	if is_instance_valid(sun):
 		sun.rotation_degrees.x = (day_clock / 24.0) * 360.0 - 90.0
 	autosave_clock += delta
@@ -99,6 +101,7 @@ func _build_ui() -> void:
 	actions.custom_minimum_size.x = 165
 	scroll.add_child(actions)
 	_add_action(actions, "FPP / TPP", func(): player.toggle_camera())
+	_add_action(actions, "ATTACK", _attack_target)
 	_add_action(actions, "GATHER / HUNT", _harvest)
 	_add_action(actions, "EAT", _eat)
 	_add_action(actions, "DRINK WATER", _drink)
@@ -131,6 +134,32 @@ func _add_action(parent: VBoxContainer, caption: String, action: Callable) -> vo
 	b.custom_minimum_size = Vector2(160, 38)
 	b.pressed.connect(action)
 	parent.add_child(b)
+
+func _attack_target() -> void:
+	if attack_cooldown > 0.0:
+		message = "Wait a moment before attacking again."
+		_refresh_ui()
+		return
+	attack_cooldown = 0.55
+	player.play_action("attack")
+	var from := player.global_position + Vector3(0, 1.35, 0)
+	var to := from + -player.global_transform.basis.z * 3.2
+	var query := PhysicsRayQueryParameters3D.create(from, to)
+	query.exclude = [player.get_rid()]
+	var hit := player.get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		message = "Attack missed. Aim at an animal nearby."
+	else:
+		var target_node = hit.get("collider")
+		if target_node and target_node.is_in_group("wildlife"):
+			var damage := 1.0
+			if inventory.stone_axe > 0:
+				damage = 2.0
+			target_node.take_hit(damage)
+			message = "You attacked the %s for %.0f damage." % [target_node.animal_kind, damage]
+		else:
+			message = "No animal in range. Craft a stone axe for stronger attacks."
+	_refresh_ui()
 
 func _use_bandage() -> void:
 	if inventory.bandage > 0:
@@ -238,14 +267,20 @@ func _eat() -> void:
 	if inventory.cooked_meat > 0:
 		inventory.cooked_meat -= 1
 		hunger = minf(100.0, hunger + 45.0)
+		message = "Cooked meat eaten. Hunger restored."
 	elif inventory.berries > 0:
 		inventory.berries -= 1
 		hunger = minf(100.0, hunger + 22.0)
+		message = "Berries eaten. A little hunger restored."
+	elif inventory.raw_meat > 0:
+		inventory.raw_meat -= 1
+		hunger = minf(100.0, hunger + 30.0)
+		health = maxf(0.0, health - 8.0)
+		message = "Raw meat eaten. Hunger restored, but you became sick and lost health."
 	else:
-		message = "No food available."
+		message = "No food available. Gather berries or hunt animals."
 		_refresh_ui()
 		return
-	message = "Food restored."
 	_refresh_ui()
 
 func _drink() -> void:
@@ -254,7 +289,7 @@ func _drink() -> void:
 	else:
 		inventory.water -= 1
 		thirst = minf(100.0, thirst + 40.0)
-		message = "You drank clean water."
+		message = "You drank water. Thirst restored."
 	_refresh_ui()
 
 func _craft(recipe: String) -> void:
