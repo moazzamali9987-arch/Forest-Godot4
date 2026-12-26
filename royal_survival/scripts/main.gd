@@ -73,42 +73,51 @@ func _process(delta: float) -> void:
 func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
+	var screen := get_viewport().get_visible_rect().size
 	var panel := PanelContainer.new()
 	panel.position = Vector2(12, 12)
-	panel.custom_minimum_size = Vector2(330, 170)
+	panel.custom_minimum_size = Vector2(310, 132)
 	layer.add_child(panel)
 	hud = Label.new()
-	hud.add_theme_font_size_override("font_size", 15)
+	hud.add_theme_font_size_override("font_size", 14)
 	panel.add_child(hud)
-	_button(layer, "FPP / TPP", Vector2(12, 190), func(): player.toggle_camera())
-	_button(layer, "GATHER / HUNT", Vector2(12, 238), _harvest)
-	_button(layer, "EAT", Vector2(12, 286), _eat)
-	_button(layer, "DRINK WATER", Vector2(12, 334), _drink)
-	_button(layer, "CAMPFIRE", Vector2(12, 382), func(): _craft("campfire"))
-	_button(layer, "STONE AXE", Vector2(12, 430), func(): _craft("stone_axe"))
-	_button(layer, "PICKAXE", Vector2(12, 478), func(): _craft("stone_pickaxe"))
-	_button(layer, "ROPE / BANDAGE", Vector2(12, 526), _craft_supplies)
-	_button(layer, "SHELTER", Vector2(12, 574), func(): _craft("shelter"))
-	_button(layer, "COOK MEAT", Vector2(12, 622), func(): _craft("cooked_meat"))
-	_button(layer, "SAVE", Vector2(12, 670), func(): _save_game(true))
-	var touch = [["▲", Vector2(165, 610), "move_forward"], ["▼", Vector2(165, 700), "move_back"], ["◀", Vector2(112, 655), "move_left"], ["▶", Vector2(218, 655), "move_right"], ["JUMP", Vector2(278, 655), "jump"]]
+	var scroll := ScrollContainer.new()
+	scroll.position = Vector2(12, 152)
+	scroll.size = Vector2(178, maxf(145.0, screen.y - 165.0))
+	layer.add_child(scroll)
+	var actions := VBoxContainer.new()
+	actions.custom_minimum_size.x = 165
+	scroll.add_child(actions)
+	_add_action(actions, "FPP / TPP", func(): player.toggle_camera())
+	_add_action(actions, "GATHER / HUNT", _harvest)
+	_add_action(actions, "EAT", _eat)
+	_add_action(actions, "DRINK WATER", _drink)
+	_add_action(actions, "CAMPFIRE", func(): _craft("campfire"))
+	_add_action(actions, "STONE AXE", func(): _craft("stone_axe"))
+	_add_action(actions, "PICKAXE", func(): _craft("stone_pickaxe"))
+	_add_action(actions, "ROPE / BANDAGE", _craft_supplies)
+	_add_action(actions, "SHELTER", func(): _craft("shelter"))
+	_add_action(actions, "COOK MEAT", func(): _craft("cooked_meat"))
+	_add_action(actions, "SAVE", func(): _save_game(true))
+	var right_x := maxf(200.0, screen.x - 190.0)
+	var base_y := maxf(120.0, screen.y - 145.0)
+	var touch = [["▲", Vector2(right_x + 55, base_y), "move_forward"], ["▼", Vector2(right_x + 55, base_y + 88), "move_back"], ["◀", Vector2(right_x, base_y + 44), "move_left"], ["▶", Vector2(right_x + 110, base_y + 44), "move_right"], ["JUMP", Vector2(right_x + 110, base_y - 8), "jump"]]
 	for spec in touch:
 		var b := Button.new()
 		b.text = spec[0]
 		b.position = spec[1]
-		b.custom_minimum_size = Vector2(52, 48)
+		b.custom_minimum_size = Vector2(50, 44)
 		var action: StringName = spec[2]
 		b.button_down.connect(func(): Input.action_press(action))
 		b.button_up.connect(func(): Input.action_release(action))
 		layer.add_child(b)
 
-func _button(layer: CanvasLayer, caption: String, pos: Vector2, action: Callable) -> void:
+func _add_action(parent: VBoxContainer, caption: String, action: Callable) -> void:
 	var b := Button.new()
 	b.text = caption
-	b.position = pos
-	b.custom_minimum_size = Vector2(160, 42)
+	b.custom_minimum_size = Vector2(160, 38)
 	b.pressed.connect(action)
-	layer.add_child(b)
+	parent.add_child(b)
 
 func _craft_supplies() -> void:
 	if inventory.fiber >= 4:
@@ -292,7 +301,9 @@ func _place_structure(kind: String, saved_position: Vector3 = Vector3.INF) -> vo
 	placed_structures.append({"kind": kind, "position": [build_position.x, build_position.y, build_position.z]})
 
 func _restore_structures() -> void:
-	for item in placed_structures:
+	var saved_structures := placed_structures.duplicate(true)
+	placed_structures.clear()
+	for item in saved_structures:
 		var p: Array = item.get("position", [])
 		if p.size() == 3:
 			_place_structure(str(item.get("kind", "campfire")), Vector3(float(p[0]), float(p[1]), float(p[2])))
