@@ -42,15 +42,25 @@ func _physics_process(delta: float) -> void:
 	think_time -= delta
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
 	var distance := global_position.distance_to(player.global_position)
-	if animal_kind == "wolf" and distance < 2.0:
-		velocity.x = 0.0
-		velocity.z = 0.0
+	if animal_kind == "wolf":
+		if distance < 1.9:
+			velocity.x = 0.0
+			velocity.z = 0.0
+			if attack_cooldown <= 0.0 and player.has_method("take_damage"):
+				player.take_damage(7.0)
+				attack_cooldown = 1.4
+		elif distance < 18.0:
+			target = player.global_position
+		elif think_time <= 0.0:
+			_choose_target()
+	elif animal_kind == "boar" and distance < 2.0:
 		if attack_cooldown <= 0.0 and player.has_method("take_damage"):
-			player.take_damage(6.0)
-			attack_cooldown = 1.5
-	elif distance < (9.0 if animal_kind == "deer" else 6.0):
+			player.take_damage(4.0)
+			attack_cooldown = 2.0
+		target = global_position + (global_position - player.global_position).normalized() * 7.0
+	elif distance < (11.0 if animal_kind == "deer" else 7.0):
 		var away := (global_position - player.global_position).normalized()
-		target = global_position + away * 12.0
+		target = global_position + away * 14.0
 		think_time = 1.0
 	elif think_time <= 0.0:
 		_choose_target()
@@ -81,4 +91,5 @@ func take_hit() -> void:
 		var resource := "raw_meat"
 		var amount := 2 if animal_kind == "boar" else 1
 		dropped.emit(resource, amount)
+		dropped.emit("hide", 1)
 		queue_free()
