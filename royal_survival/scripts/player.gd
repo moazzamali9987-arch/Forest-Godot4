@@ -27,6 +27,7 @@ var was_on_floor := true
 var sprinting := false
 var crouching := false
 var model_loaded := false
+var action_lock_remaining := 0.0
 
 func _ready() -> void:
 	for action in ["move_left", "move_right", "move_forward", "move_back", "jump", "sprint", "crouch"]:
@@ -137,7 +138,10 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0.0, speed * 2.0)
 		velocity.z = move_toward(velocity.z, 0.0, speed * 2.0)
 	move_and_slide()
-	_update_animation(move.length() > 0.1)
+	if action_lock_remaining > 0.0:
+		action_lock_remaining = maxf(0.0, action_lock_remaining - delta)
+	else:
+		_update_animation(move.length() > 0.1)
 	was_on_floor = is_on_floor()
 
 func _update_animation(has_move_input: bool) -> void:
@@ -192,6 +196,7 @@ func play_action(action: String) -> void:
 		return
 	var clip := _find_clip([action.to_lower()])
 	if clip != "":
+		action_lock_remaining = 0.65
 		_play_clip(clip)
 
 func toggle_camera() -> void:
