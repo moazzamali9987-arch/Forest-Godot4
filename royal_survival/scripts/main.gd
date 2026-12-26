@@ -412,7 +412,7 @@ func _load_game() -> void:
 
 func _refresh_ui() -> void:
 	if is_instance_valid(hud):
-		hud.text = "ROYAL SURVIVAL 3D | %02d:%02d\nHP %d  FOOD %d  WATER %d\nWOOD %d STONE %d FIBER %d\nBERRIES %d RAW %d COOKED %d HIDE %d\n%s" % [
+		hud.text = "ROYAL SURVIVAL 3D | %02d:%02d | %s\nHP %d  FOOD %d  WATER %d\nWOOD %d STONE %d FIBER %d\nBERRIES %d RAW %d COOKED %d HIDE %d\n%s" % [
 			int(day_clock), int(fmod(day_clock * 60.0, 60.0)), weather.get_weather_name(), int(health), int(hunger), int(thirst),
 			inventory.wood, inventory.stone, inventory.fiber, inventory.berries,
 			inventory.raw_meat, inventory.cooked_meat, inventory.hide, quests.get_summary() + "\n" + message
