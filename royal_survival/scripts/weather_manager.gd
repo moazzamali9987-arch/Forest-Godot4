@@ -21,7 +21,7 @@ func configure(world_root: Node, target: Node3D) -> void:
 func _process(delta: float) -> void:
 	weather_timer -= delta
 	if weather_timer <= 0.0:
-		var next_weather := randi_range(0, 2) as Weather
+		var next_weather: Weather = randi_range(0, 2)
 		_set_weather(next_weather)
 		weather_timer = randf_range(180.0, 360.0)
 	if is_instance_valid(rain_particles) and is_instance_valid(follow_target):
