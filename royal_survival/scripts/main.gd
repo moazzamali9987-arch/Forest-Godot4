@@ -114,7 +114,7 @@ func _build_ui() -> void:
 	_add_action(actions, "SAVE", func(): _save_game(true))
 	var right_x := maxf(200.0, screen.x - 190.0)
 	var base_y := maxf(120.0, screen.y - 145.0)
-	var touch = [["▲", Vector2(right_x + 55, base_y), "move_forward"], ["▼", Vector2(right_x + 55, base_y + 88), "move_back"], ["◀", Vector2(right_x, base_y + 44), "move_left"], ["▶", Vector2(right_x + 110, base_y + 44), "move_right"], ["JUMP", Vector2(right_x + 110, base_y - 8), "jump"]]
+	var touch = [["▲", Vector2(right_x + 55, base_y), "move_forward"], ["▼", Vector2(right_x + 55, base_y + 88), "move_back"], ["◀", Vector2(right_x, base_y + 44), "move_left"], ["▶", Vector2(right_x + 110, base_y + 44), "move_right"], ["JUMP", Vector2(right_x + 110, base_y - 8), "jump"], ["RUN", Vector2(right_x - 5, base_y - 58), "sprint"], ["CROUCH", Vector2(right_x + 105, base_y + 96), "crouch"]]
 	for spec in touch:
 		var b := Button.new()
 		b.text = spec[0]
