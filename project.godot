@@ -10,8 +10,8 @@ config_version=5
 
 [application]
 
-config/name="Forest by GW Tuts"
-run/main_scene="uid://d2ldvpmxfxrty"
+config/name="ROYAL SURVIVAL 3D"
+run/main_scene="res://royal_survival/scenes/main.tscn"
 config/features=PackedStringArray("4.6")
 
 [autoload]
@@ -45,6 +45,8 @@ enabled=PackedStringArray("res://addons/SIsilicon.vfx.lens flare/plugin.cfg", "r
 
 [rendering]
 
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"
 occlusion_culling/use_occlusion_culling=true
 
 [shader_globals]
