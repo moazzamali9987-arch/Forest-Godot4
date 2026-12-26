@@ -16,9 +16,12 @@ var current_motion := ""
 const MODEL_PATHS := {
 	"deer": "res://royal_survival/assets/animals/deer.glb",
 	"wolf": "res://royal_survival/assets/animals/wolf.glb",
-	"boar": "res://royal_survival/assets/animals/boar.glb"
+	"boar": "res://royal_survival/assets/animals/boar.glb",
+	"bear": "res://royal_survival/assets/animals/bear.glb",
+	"fox": "res://royal_survival/assets/animals/fox.glb",
+	"rabbit": "res://royal_survival/assets/animals/rabbit.glb"
 }
-const MODEL_SCALES := {"deer": 0.72, "wolf": 0.72, "boar": 1.0}
+const MODEL_SCALES := {"deer": 0.72, "wolf": 0.72, "boar": 1.0, "bear": 1.15, "fox": 0.62, "rabbit": 0.38}
 
 func _ready() -> void:
 	add_to_group("wildlife")
@@ -26,10 +29,10 @@ func _ready() -> void:
 	_choose_target()
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
-	capsule.radius = 0.42
-	capsule.height = 1.45
+	capsule.radius = 0.42 if animal_kind in ["deer", "wolf", "boar"] else (0.62 if animal_kind == "bear" else 0.25)
+	capsule.height = 1.45 if animal_kind in ["deer", "wolf", "boar"] else (1.8 if animal_kind == "bear" else 0.75)
 	shape.shape = capsule
-	shape.position.y = 0.72
+	shape.position.y = capsule.height * 0.5
 	add_child(shape)
 	_load_animal_model()
 	if animal_model == null:
@@ -68,8 +71,12 @@ func _create_fallback_visual() -> void:
 	match animal_kind:
 		"wolf": mat.albedo_color = Color(0.32, 0.34, 0.38)
 		"boar": mat.albedo_color = Color(0.28, 0.18, 0.12)
+		"bear": mat.albedo_color = Color(0.20, 0.12, 0.07)
+		"fox": mat.albedo_color = Color(0.72, 0.29, 0.08)
+		"rabbit": mat.albedo_color = Color(0.62, 0.54, 0.44)
 		_: mat.albedo_color = Color(0.55, 0.38, 0.22)
 	mesh_instance.material_override = mat
+	mesh_instance.scale = Vector3.ONE * float(MODEL_SCALES.get(animal_kind, 1.0))
 	add_child(mesh_instance)
 
 func _find_animation_player(node: Node) -> AnimationPlayer:
@@ -101,7 +108,7 @@ func _play_motion(state: String) -> void:
 		"walk":
 			words = ["walk", "move", "idle"]
 		"attack":
-			words = ["attack", "bite", "charge", "head-turn", "idle"]
+			words = ["attack", "bite", "headbutt", "charge", "head-turn", "idle"]
 		"death":
 			words = ["death", "die", "dead", "idle"]
 		_:
@@ -121,15 +128,15 @@ func _physics_process(delta: float) -> void:
 	var distance := global_position.distance_to(player.global_position)
 	var fleeing := false
 	var attacking := false
-	if animal_kind == "wolf":
-		if distance < 1.9:
+	if animal_kind in ["wolf", "bear"]:
+		if distance < (2.6 if animal_kind == "bear" else 1.9):
 			velocity.x = 0.0
 			velocity.z = 0.0
 			attacking = true
 			if attack_cooldown <= 0.0 and player.has_method("take_damage"):
-				player.take_damage(7.0)
-				attack_cooldown = 1.4
-		elif distance < 18.0:
+				player.take_damage(12.0 if animal_kind == "bear" else 7.0)
+				attack_cooldown = 1.8 if animal_kind == "bear" else 1.4
+		elif distance < (14.0 if animal_kind == "bear" else 18.0):
 			target = player.global_position
 		elif think_time <= 0.0:
 			_choose_target()
@@ -139,7 +146,12 @@ func _physics_process(delta: float) -> void:
 			player.take_damage(4.0)
 			attack_cooldown = 2.0
 		target = global_position + (global_position - player.global_position).normalized() * 7.0
-	elif distance < (11.0 if animal_kind == "deer" else 7.0):
+	elif animal_kind in ["deer", "fox", "rabbit"] and distance < (11.0 if animal_kind == "deer" else (6.0 if animal_kind == "fox" else 4.5)):
+		fleeing = true
+		var away := (global_position - player.global_position).normalized()
+		target = global_position + away * (14.0 if animal_kind != "rabbit" else 9.0)
+		think_time = 1.0
+	elif distance < 7.0 and animal_kind not in ["wolf", "bear", "boar"] and animal_kind not in ["deer", "fox", "rabbit"]:
 		fleeing = true
 		var away := (global_position - player.global_position).normalized()
 		target = global_position + away * 14.0
@@ -179,9 +191,10 @@ func take_hit() -> void:
 	if health <= 0:
 		_play_motion("death")
 		var resource := "raw_meat"
-		var amount := 2 if animal_kind == "boar" else 1
+		var amount := 3 if animal_kind in ["bear", "boar"] else (1 if animal_kind == "rabbit" else 2)
 		dropped.emit(resource, amount)
-		dropped.emit("hide", 1)
+		if animal_kind not in ["rabbit"]:
+			dropped.emit("hide", 2 if animal_kind == "bear" else 1)
 		if animation_player and animation_player.is_playing():
 			await get_tree().create_timer(1.4).timeout
 		queue_free()
