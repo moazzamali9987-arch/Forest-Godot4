@@ -1,5 +1,7 @@
 extends CharacterBody3D
 
+signal health_lost(amount: float)
+
 @export var walk_speed := 5.0
 @export var jump_velocity := 4.5
 @export var look_sensitivity := 0.004
@@ -87,3 +89,6 @@ func _apply_camera() -> void:
 	if is_instance_valid(camera):
 		camera.position = Vector3(0, 0.25, 4.2) if third_person else Vector3.ZERO
 		model.visible = third_person
+
+func take_damage(amount: float) -> void:
+	health_lost.emit(amount)
