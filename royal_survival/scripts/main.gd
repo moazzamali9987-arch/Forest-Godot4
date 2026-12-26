@@ -78,7 +78,7 @@ func _harvest() -> void:
 	var from := player.global_position + Vector3(0, 1.4, 0)
 	var to := from + -player.global_transform.basis.z * 5.0
 	var query := PhysicsRayQueryParameters3D.create(from, to)
-	query.exclude = [player]
+	query.exclude = [player.get_rid()]
 	var hit := space.intersect_ray(query)
 	if hit.is_empty():
 		message = "Aim at a tree or rock, then harvest."
