@@ -3,6 +3,7 @@ extends Node3D
 const FOREST := preload("res://world.tscn")
 const PLAYER := preload("res://royal_survival/scenes/player.tscn")
 const WILDLIFE := preload("res://royal_survival/scripts/wildlife.gd")
+const QUEST_MANAGER := preload("res://royal_survival/scripts/quest_manager.gd")
 const SAVE_PATH := "user://royal_survival_save.json"
 const RECIPES := {
 	"campfire": {"cost": {"wood": 5, "stone": 3}},
@@ -15,6 +16,7 @@ const RECIPES := {
 }
 
 var player: CharacterBody3D
+var quests
 var forest_root: Node3D
 var hud: Label
 var inventory := {
@@ -46,6 +48,9 @@ func _ready() -> void:
 	add_child(player)
 	player.global_position = Vector3(116.5, 15.0, 97.25)
 	player.connect("health_lost", _on_player_damaged)
+	quests = QUEST_MANAGER.new()
+	add_child(quests)
+	quests.reward_callback = Callable(self, "_on_quest_reward")
 	sun = _find_sun(forest_root)
 	_build_ui()
 	_load_game()
@@ -160,6 +165,12 @@ func _spawn_wildlife() -> void:
 		animal.global_position = player.global_position + offsets[i]
 		wildlife_nodes.append(animal)
 
+func _on_quest_reward(rewards: Dictionary) -> void:
+	for item in rewards:
+		inventory[item] = int(inventory.get(item, 0)) + int(rewards[item])
+	message = "Quest complete! Reward added to inventory."
+	_refresh_ui()
+
 func _on_player_damaged(amount: float) -> void:
 	health = maxf(0.0, health - amount)
 	message = "A predator attacked you!"
@@ -167,6 +178,8 @@ func _on_player_damaged(amount: float) -> void:
 
 func _on_wildlife_dropped(resource: String, amount: int) -> void:
 	inventory[resource] = int(inventory.get(resource, 0)) + amount
+	if resource == "raw_meat":
+		quests.add_progress("hunt", 1)
 	message = "Collected %d %s from wildlife." % [amount, resource]
 	_refresh_ui()
 
@@ -200,6 +213,7 @@ func _harvest() -> void:
 			elif "tree" in label or "wood" in label:
 				inventory.wood += 3
 				inventory.fiber += 1
+				quests.add_progress("wood", 3)
 				message = "Collected 3 wood and 1 fiber."
 			else:
 				message = "This object cannot be harvested yet. Add harvestable.gd to it."
@@ -207,6 +221,8 @@ func _harvest() -> void:
 
 func _on_resource_harvested(resource: String, amount: int) -> void:
 	inventory[resource] = int(inventory.get(resource, 0)) + amount
+	if resource == "wood":
+		quests.add_progress("wood", amount)
 	message = "Collected %d %s." % [amount, resource]
 	_refresh_ui()
 
@@ -247,6 +263,7 @@ func _craft(recipe: String) -> void:
 	match recipe:
 		"campfire":
 			_place_structure("campfire")
+			quests.add_progress("campfire", 1)
 			message = "Campfire crafted and placed."
 		"stone_axe":
 			inventory.stone_axe += 1
@@ -350,7 +367,7 @@ func _save_game(show_message: bool = true) -> void:
 		"version": 2, "inventory": inventory, "health": health,
 		"hunger": hunger, "thirst": thirst, "day_clock": day_clock,
 		"position": [player.global_position.x, player.global_position.y, player.global_position.z],
-		"structures": placed_structures
+		"structures": placed_structures, "quests": quests.get_save_data()
 	}
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file:
@@ -381,11 +398,12 @@ func _load_game() -> void:
 	if p.size() == 3:
 		player.global_position = Vector3(float(p[0]), float(p[1]), float(p[2]))
 	placed_structures = data.get("structures", [])
+	quests.load_save_data(data.get("quests", {}))
 
 func _refresh_ui() -> void:
 	if is_instance_valid(hud):
 		hud.text = "ROYAL SURVIVAL 3D | %02d:%02d\nHP %d  FOOD %d  WATER %d\nWOOD %d STONE %d FIBER %d\nBERRIES %d RAW %d COOKED %d HIDE %d\n%s" % [
 			int(day_clock), int(fmod(day_clock * 60.0, 60.0)), int(health), int(hunger), int(thirst),
 			inventory.wood, inventory.stone, inventory.fiber, inventory.berries,
-			inventory.raw_meat, inventory.cooked_meat, inventory.hide, message
+			inventory.raw_meat, inventory.cooked_meat, inventory.hide, quests.get_summary() + "\\n" + message
 		]
