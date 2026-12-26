@@ -93,10 +93,11 @@ This remains an early prototype, not a finished commercial game. Wildlife uses p
 - Crafting: campfire, stone axe, stone pickaxe, rope, bandage, wooden shelter and cooked meat.
 - World building: campfires and shelters are placed in the world and their positions are saved.
 - Starter quests with objectives and inventory rewards; quest progress is saved.
-- Shelter rest action, basic day clock and directional-light rotation when a sun light is found.
+- Starter quests with objectives and inventory rewards; quest progress is saved.
+- Dynamic clear/rain/fog weather prototype, basic day clock and directional-light rotation when a sun light is found.
 - Local JSON save/load plus periodic autosave for player stats, inventory, position and built structures.
 
 ## Important status — early development
-This is a systems prototype, not a finished or verified playable release. Wildlife still uses primitive capsule visuals and steering behavior rather than animated models and navigation meshes. Some forest assets may not have harvest collision/groups configured; water collection requires a water/river collider name or a dedicated source interaction. Shelter and campfire visuals are placeholders. The project has **not** been imported, run, tested, or exported to APK in a Godot environment during these changes. Android plugin/native extension compatibility and performance are unverified. Review the original project's third-party asset licenses and attribution requirements before redistribution or commercial use.
+This is a systems prototype, not a finished or verified playable release. Wildlife still uses primitive capsule visuals and steering behavior rather than animated models and navigation meshes. Weather uses a lightweight particle/fog prototype and needs device performance testing. Some forest assets may not have harvest collision/groups configured; water collection requires a water/river collider name or a dedicated source interaction. Shelter and campfire visuals are placeholders. The project has **not** been imported, run, tested, or exported to APK in a Godot environment during these changes. Android plugin/native extension compatibility and performance are unverified. Review the original project's third-party asset licenses and attribution requirements before redistribution or commercial use.
 
 See [the systems and release checklist](royal_survival/scripts/README_SYSTEMS.md) for remaining A-to-Z work.
