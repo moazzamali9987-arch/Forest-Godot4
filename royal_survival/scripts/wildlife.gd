@@ -9,7 +9,16 @@ var target := Vector3.ZERO
 var think_time := 0.0
 var health := 3
 var attack_cooldown := 0.0
-var mesh_instance: MeshInstance3D
+var animal_model: Node3D
+var animation_player: AnimationPlayer
+var current_motion := ""
+
+const MODEL_PATHS := {
+	"deer": "res://royal_survival/assets/animals/deer.glb",
+	"wolf": "res://royal_survival/assets/animals/wolf.glb",
+	"boar": "res://royal_survival/assets/animals/boar.glb"
+}
+const MODEL_SCALES := {"deer": 0.72, "wolf": 0.72, "boar": 1.0}
 
 func _ready() -> void:
 	add_to_group("wildlife")
@@ -22,7 +31,34 @@ func _ready() -> void:
 	shape.shape = capsule
 	shape.position.y = 0.72
 	add_child(shape)
-	mesh_instance = MeshInstance3D.new()
+	_load_animal_model()
+	if animal_model == null:
+		_create_fallback_visual()
+	_play_motion("idle")
+
+func _load_animal_model() -> void:
+	var model_path: String = MODEL_PATHS.get(animal_kind, "")
+	if model_path.is_empty() or not ResourceLoader.exists(model_path):
+		return
+	var packed := load(model_path) as PackedScene
+	if packed == null:
+		push_warning("Animal model could not be loaded: " + model_path)
+		return
+	animal_model = packed.instantiate() as Node3D
+	if animal_model == null:
+		push_warning("Animal GLB root must be Node3D: " + model_path)
+		return
+	animal_model.name = "AnimatedAnimalModel"
+	animal_model.scale = Vector3.ONE * float(MODEL_SCALES.get(animal_kind, 1.0))
+	# The selected GLB models face +Z; the controller faces -Z.
+	animal_model.rotation.y = PI
+	add_child(animal_model)
+	animation_player = _find_animation_player(animal_model)
+	if animation_player == null:
+		push_warning("No AnimationPlayer found in " + model_path)
+
+func _create_fallback_visual() -> void:
+	var mesh_instance := MeshInstance3D.new()
 	var mesh := CapsuleMesh.new()
 	mesh.radius = 0.42
 	mesh.height = 1.45
@@ -36,16 +72,60 @@ func _ready() -> void:
 	mesh_instance.material_override = mat
 	add_child(mesh_instance)
 
+func _find_animation_player(node: Node) -> AnimationPlayer:
+	if node is AnimationPlayer:
+		return node
+	for child in node.get_children():
+		var found := _find_animation_player(child)
+		if found:
+			return found
+	return null
+
+func _find_clip(words: Array[String]) -> StringName:
+	if animation_player == null:
+		return &""
+	for clip in animation_player.get_animation_list():
+		var candidate := String(clip).to_lower()
+		for word in words:
+			if candidate.contains(word):
+				return StringName(clip)
+	return &""
+
+func _play_motion(state: String) -> void:
+	if animation_player == null:
+		return
+	var words: Array[String] = []
+	match state:
+		"run":
+			words = ["run", "gallop", "charge", "walk", "move"]
+		"walk":
+			words = ["walk", "move", "idle"]
+		"attack":
+			words = ["attack", "bite", "charge", "head-turn", "idle"]
+		"death":
+			words = ["death", "die", "dead", "idle"]
+		_:
+			words = ["idle", "stand", "head-turn"]
+	var clip := _find_clip(words)
+	if clip == &"" or String(clip) == current_motion:
+		return
+	current_motion = String(clip)
+	animation_player.play(clip)
+
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(player):
+		_play_motion("idle")
 		return
 	think_time -= delta
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
 	var distance := global_position.distance_to(player.global_position)
+	var fleeing := false
+	var attacking := false
 	if animal_kind == "wolf":
 		if distance < 1.9:
 			velocity.x = 0.0
 			velocity.z = 0.0
+			attacking = true
 			if attack_cooldown <= 0.0 and player.has_method("take_damage"):
 				player.take_damage(7.0)
 				attack_cooldown = 1.4
@@ -54,11 +134,13 @@ func _physics_process(delta: float) -> void:
 		elif think_time <= 0.0:
 			_choose_target()
 	elif animal_kind == "boar" and distance < 2.0:
+		attacking = true
 		if attack_cooldown <= 0.0 and player.has_method("take_damage"):
 			player.take_damage(4.0)
 			attack_cooldown = 2.0
 		target = global_position + (global_position - player.global_position).normalized() * 7.0
 	elif distance < (11.0 if animal_kind == "deer" else 7.0):
+		fleeing = true
 		var away := (global_position - player.global_position).normalized()
 		target = global_position + away * 14.0
 		think_time = 1.0
@@ -66,10 +148,11 @@ func _physics_process(delta: float) -> void:
 		_choose_target()
 	var direction := target - global_position
 	direction.y = 0.0
-	if direction.length() > 0.8:
+	var moving := direction.length() > 0.8 and not attacking
+	if moving:
 		direction = direction.normalized()
-		velocity.x = direction.x * move_speed * (1.8 if distance < 6.0 else 1.0)
-		velocity.z = direction.z * move_speed * (1.8 if distance < 6.0 else 1.0)
+		velocity.x = direction.x * move_speed * (1.8 if fleeing or animal_kind == "wolf" and distance < 18.0 else 1.0)
+		velocity.z = direction.z * move_speed * (1.8 if fleeing or animal_kind == "wolf" and distance < 18.0 else 1.0)
 		look_at(global_position + direction, Vector3.UP)
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, move_speed)
@@ -79,6 +162,12 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = 0.0
 	move_and_slide()
+	if attacking:
+		_play_motion("attack")
+	elif moving:
+		_play_motion("run" if fleeing or animal_kind == "wolf" and distance < 18.0 else "walk")
+	else:
+		_play_motion("idle")
 
 func _choose_target() -> void:
 	think_time = randf_range(2.0, 5.0)
@@ -88,8 +177,11 @@ func _choose_target() -> void:
 func take_hit() -> void:
 	health -= 1
 	if health <= 0:
+		_play_motion("death")
 		var resource := "raw_meat"
 		var amount := 2 if animal_kind == "boar" else 1
 		dropped.emit(resource, amount)
 		dropped.emit("hide", 1)
+		if animation_player and animation_player.is_playing():
+			await get_tree().create_timer(1.4).timeout
 		queue_free()
