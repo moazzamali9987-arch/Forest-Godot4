@@ -201,8 +201,8 @@ func _harvest() -> void:
 			var tool_power := 2 if inventory.stone_axe > 0 or inventory.stone_pickaxe > 0 else 1
 			if not collider.harvested.is_connected(_on_resource_harvested):
 				collider.harvested.connect(_on_resource_harvested)
-			collider.take_hit(tool_power)
 			message = "Gathering resource..."
+			collider.take_hit(tool_power)
 		else:
 			var label := str(collider.name).to_lower() if collider else ""
 			if "water" in label or "river" in label:
